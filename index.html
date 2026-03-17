@@ -169,13 +169,51 @@
         }
 
         .glass-card:hover h1::after {
-            opacity: 1;
+            opacity: 0; /* Keep hidden to show particles instead */
         }
 
         @keyframes gradient-shift {
             0% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
             100% { background-position: 0% 50%; }
+        }
+
+        /* Particle Canvas Style */
+        #particle-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .text-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+        }
+
+        h1.particle-trigger {
+            opacity: 0; /* Hidden but takes up space */
+            pointer-events: none;
+        }
+
+        /* Cat Emoji Styling */
+        .exploding-cat {
+            position: fixed;
+            pointer-events: none;
+            z-index: 100;
+            font-size: 5rem;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));
+            user-select: none;
+            transform: scale(0) rotate(0deg);
+            transition: transform 0.8s cubic-bezier(0.15, 0.85, 0.35, 1.2),
+                        opacity 0.8s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         p {
@@ -287,7 +325,10 @@
     <!-- Main Content -->
     <main class="glass-card">
         <span class="subtitle">Welcome</span>
-        <h1>HELLO WORLD</h1>
+        <div class="text-container">
+            <h1 class="particle-trigger">HELLO WORLD</h1>
+            <canvas id="particle-canvas"></canvas>
+        </div>
         <p>A modern, stunning approach to the most iconic phrase in programming history.</p>
         <button class="interactive-btn" onclick="triggerMagic()">Initiate Magic</button>
     </main>
@@ -353,17 +394,140 @@
             }, 2000);
         }
 
-        // Add 3D tilt effect to card based on mouse movement
+        // Interactive Elements
         const card = document.querySelector('.glass-card');
-        
+
+        // Particle Logic
+        const pCanvas = document.getElementById('particle-canvas');
+        const pCtx = pCanvas.getContext('2d', { willReadFrequently: true });
+        const triggerH1 = document.querySelector('.particle-trigger');
+        let particles = [];
+        let mouseX = 0;
+        let mouseY = 0;
+
+        function initParticles() {
+            const rect = triggerH1.getBoundingClientRect();
+            const cardRect = pCanvas.parentElement.getBoundingClientRect();
+            
+            pCanvas.width = pCanvas.parentElement.offsetWidth;
+            pCanvas.height = pCanvas.parentElement.offsetHeight;
+
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCanvas.width = pCanvas.width;
+            tempCanvas.height = pCanvas.height;
+
+            tempCtx.font = `900 ${getComputedStyle(triggerH1).fontSize} Outfit`;
+            tempCtx.textAlign = 'center';
+            tempCtx.textBaseline = 'middle';
+            tempCtx.fillStyle = 'white';
+            
+            // Draw text onto temp canvas to sample pixels
+            const x = pCanvas.width / 2;
+            const y = triggerH1.offsetTop + (triggerH1.offsetHeight / 2) - 10; // Slight adjustment
+            tempCtx.fillText('HELLO WORLD', x, y);
+
+            const imageData = tempCtx.getImageData(0, 0, pCanvas.width, pCanvas.height);
+            const data = imageData.data;
+            particles = [];
+
+            // Sample pixels (every 4th pixel for performance)
+            for (let i = 0; i < pCanvas.height; i += 4) {
+                for (let j = 0; j < pCanvas.width; j += 4) {
+                    const alpha = data[((i * pCanvas.width + j) * 4) + 3];
+                    if (alpha > 128) {
+                        particles.push({
+                            x: j,
+                            y: i,
+                            originX: j,
+                            originY: i,
+                            color: `hsl(${Math.random() * 60 + 320}, 80%, 60%)`, // Stylish pinks/purples
+                            size: Math.random() * 2 + 1,
+                            friction: 0.95,
+                            ease: 0.05 + Math.random() * 0.1
+                        });
+                    }
+                }
+            }
+        }
+
+        function animateParticles() {
+            pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+            
+            particles.forEach(p => {
+                // Return to origin
+                const dx = p.originX - p.x;
+                const dy = p.originY - p.y;
+                p.x += dx * p.ease;
+                p.y += dy * p.ease;
+
+                // Mouse interaction (repel)
+                const mdx = mouseX - (pCanvas.getBoundingClientRect().left + p.x);
+                const mdy = mouseY - (pCanvas.getBoundingClientRect().top + p.y);
+                const dist = Math.sqrt(mdx * mdx + mdy * mdy);
+                if (dist < 80) {
+                    const angle = Math.atan2(mdy, mdx);
+                    const force = (80 - dist) / 10;
+                    p.x -= Math.cos(angle) * force;
+                    p.y -= Math.sin(angle) * force;
+                }
+
+                pCtx.fillStyle = p.color;
+                pCtx.beginPath();
+                pCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                pCtx.fill();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.addEventListener('resize', initParticles);
+        document.fonts.ready.then(initParticles);
+        setTimeout(initParticles, 1200); // Fail-safe
+        animateParticles();
+
+        // 3D tilt and Mouse tracking for particles
         document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
             const xAxis = (window.innerWidth / 2 - e.pageX) / 40;
             const yAxis = (window.innerHeight / 2 - e.pageY) / 40;
             
-            // Only apply if not hovering card directly (let hover effect override)
             if(!card.matches(':hover')) {
                 card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
             }
+        });
+
+        // Cat Explosion Logic (Emoji-based for instant feedback)
+        document.addEventListener('mousedown', (e) => {
+            if (e.target.closest('.interactive-btn')) return;
+
+            const catEmojis = ['🐱', '🐈', '😸', '😻', '😼', '😽', '😾', '🦁', '🐅', '🐆'];
+            const cat = document.createElement('div');
+            cat.className = 'exploding-cat';
+            cat.innerText = catEmojis[Math.floor(Math.random() * catEmojis.length)];
+            
+            const size = Math.random() * 40 + 60; // Size for the emoji container
+            cat.style.fontSize = `${size}px`;
+            cat.style.left = `${e.clientX - size/2}px`;
+            cat.style.top = `${e.clientY - size/2}px`;
+
+            document.body.appendChild(cat);
+
+            // Animate instantly
+            const angle = Math.random() * Math.PI * 2;
+            const distance = 250 + Math.random() * 200;
+            const targetX = Math.cos(angle) * distance;
+            const targetY = Math.sin(angle) * distance;
+            const rotation = Math.random() * 720 - 360;
+
+            requestAnimationFrame(() => {
+                cat.style.transform = `translate(${targetX}px, ${targetY}px) scale(1.5) rotate(${rotation}deg)`;
+                cat.style.opacity = '0';
+            });
+
+            // Cleanup
+            setTimeout(() => cat.remove(), 800);
         });
         
         // Reset transform when mouse leaves window
