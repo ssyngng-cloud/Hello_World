@@ -1,0 +1,7 @@
+AWS.txt
+.gemini/
+*.png
+*.jpg
+*.jpeg
+node_modules/
+.DS_Store
