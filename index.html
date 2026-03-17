@@ -216,6 +216,118 @@
             justify-content: center;
         }
 
+        /* News Section Styling */
+        .news-container {
+            margin-top: 2.5rem;
+            width: 100%;
+            max-width: 500px;
+            margin-inline: auto;
+            position: relative;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+        }
+
+        .news-header {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--secondary);
+            margin-bottom: 0.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .news-header::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--secondary);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--secondary);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .news-marquee {
+            height: 40px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .news-track {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            animation: scroll-news 25s linear infinite;
+        }
+
+        .news-track:hover {
+            animation-play-state: paused;
+        }
+
+        .news-item {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.8);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 2rem;
+        }
+
+        @keyframes scroll-news {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-75%); }
+        }
+
+        /* World Clock Styling */
+        .world-clock-container {
+            margin-top: 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 1rem;
+            width: 100%;
+            padding: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .clock-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .city-name {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(255, 255, 255, 0.4);
+            font-weight: 700;
+        }
+
+        .city-time {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .city-date {
+            font-size: 0.6rem;
+            color: var(--tertiary);
+            opacity: 0.8;
+        }
+
         p {
             font-size: 1.25rem;
             color: rgba(255, 255, 255, 0.6);
@@ -330,6 +442,49 @@
             <canvas id="particle-canvas"></canvas>
         </div>
         <p>A modern, stunning approach to the most iconic phrase in programming history.</p>
+        
+        <!-- World Cities Clock -->
+        <div class="world-clock-container">
+            <div class="clock-item" id="clock-seoul">
+                <span class="city-name">Seoul</span>
+                <span class="city-time">00:00:00</span>
+                <span class="city-date">Mar 17</span>
+            </div>
+            <div class="clock-item" id="clock-london">
+                <span class="city-name">London</span>
+                <span class="city-time">00:00:00</span>
+                <span class="city-date">Mar 17</span>
+            </div>
+            <div class="clock-item" id="clock-newyork">
+                <span class="city-name">New York</span>
+                <span class="city-time">00:00:00</span>
+                <span class="city-date">Mar 17</span>
+            </div>
+            <div class="clock-item" id="clock-tokyo">
+                <span class="city-name">Tokyo</span>
+                <span class="city-time">00:00:00</span>
+                <span class="city-date">Mar 17</span>
+            </div>
+        </div>
+        
+        <!-- World News Section -->
+        <div class="news-container">
+            <div class="news-header">Live World News</div>
+            <div class="news-marquee">
+                <div class="news-track">
+                    <div class="news-item">🌍 Middle East: Tensions escalate, explosions reported in Dubai and Doha</div>
+                    <div class="news-item">👔 US-China: Trump seeks summit delay amid regional developments</div>
+                    <div class="news-item">🤖 Tech: Samsung showcases HBM4E AI technologies at GTC 2026</div>
+                    <div class="news-item">🏏 Sports: Chennai Super Kings appoints new coach for IPL 2026</div>
+                    <div class="news-item">⚾ Baseball: World Baseball Classic 2026 officially kicks off</div>
+                    <div class="news-item">🚢 Logistics: Vietnam fisheries adjust to rising costs in West Asia</div>
+                    <!-- Duplicate for seamless loop -->
+                    <div class="news-item">🌍 Middle East: Tensions escalate, explosions reported in Dubai and Doha</div>
+                    <div class="news-item">👔 US-China: Trump seeks summit delay amid regional developments</div>
+                </div>
+            </div>
+        </div>
+
         <button class="interactive-btn" onclick="triggerMagic()">Initiate Magic</button>
     </main>
 
@@ -534,6 +689,39 @@
         document.addEventListener('mouseleave', () => {
             card.style.transform = `rotateY(0deg) rotateX(0deg)`;
         });
+
+        // World Clock Logic
+        const cities = [
+            { id: 'seoul', timezone: 'Asia/Seoul' },
+            { id: 'london', timezone: 'Europe/London' },
+            { id: 'newyork', timezone: 'America/New_York' },
+            { id: 'tokyo', timezone: 'Asia/Tokyo' }
+        ];
+
+        function updateClocks() {
+            const now = new Date();
+            cities.forEach(city => {
+                const clockEl = document.getElementById(`clock-${city.id}`);
+                const timeStr = now.toLocaleTimeString('en-US', { 
+                    timeZone: city.timezone, 
+                    hour12: false, 
+                    hour: '2-digit', 
+                    minute: '2-digit', 
+                    second: '2-digit' 
+                });
+                const dateStr = now.toLocaleDateString('en-US', {
+                    timeZone: city.timezone,
+                    month: 'short',
+                    day: 'numeric'
+                });
+
+                clockEl.querySelector('.city-time').innerText = timeStr;
+                clockEl.querySelector('.city-date').innerText = dateStr;
+            });
+        }
+
+        setInterval(updateClocks, 1000);
+        updateClocks();
     </script>
 </body>
 </html>
