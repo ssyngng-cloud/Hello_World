@@ -10,13 +10,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #f7e6c4; /* Soft warm sand/gold */
-            --primary: #FF8F00; /* Warm Sunset Orange */
-            --secondary: #8BC34A; /* Savannah Green */
-            --tertiary: #03A9F4; /* Clear Sky Blue */
-            --glass-bg: rgba(255, 255, 255, 0.4); /* Brighter glass */
-            --glass-border: rgba(255, 255, 255, 0.3);
-            --text-main: #3E2723; /* Deep brown label */
+            --bg-color: #0d0d0d; /* Cyberpunk dark */
+            --primary: #FF2E93; /* Neon Pink */
+            --secondary: #9D00FF; /* Neon Purple */
+            --tertiary: #00F0FF; /* Neon Cyan */
+            --glass-bg: rgba(13, 13, 13, 0.7); /* Darker glass for cyberpunk */
+            --glass-border: rgba(0, 240, 255, 0.3); /* Neon cyan border */
+            --text-main: #ffffff; 
         }
 
         * {
@@ -27,7 +27,7 @@
         }
 
         body {
-            background-image: url('file:///C:/Users/notebiz004/.gemini/antigravity/brain/f80e435e-3b83-4588-aac9-2a30e66e0a1b/serengeti_grassland_background_1773724746748.png');
+            background-image: url('file:///C:/Users/notebiz004/.gemini/antigravity/brain/f80e435e-3b83-4588-aac9-2a30e66e0a1b/cyberpunk_korean_alley_1773727205306.png');
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
@@ -45,7 +45,7 @@
             position: absolute;
             top: 0; left: 0;
             width: 100%; height: 100%;
-            background: rgba(255, 255, 255, 0.1); /* Subtle light overlay */
+            background: rgba(0, 0, 0, 0.3); /* Darker overlay for neon pop */
             z-index: 0;
         }
 
@@ -96,15 +96,15 @@
         /* Premium Glassmorphism Card */
         .glass-card {
             background: var(--glass-bg);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
             border: 1px solid var(--glass-border);
             border-radius: 40px;
-            padding: 4rem 5rem;
+            padding: 4.5rem 5.5rem;
             text-align: center;
             z-index: 10;
-            box-shadow: 0 40px 100px rgba(62, 39, 35, 0.15),
-                        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8),
+                        0 0 20px rgba(0, 240, 255, 0.1);
             transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             position: relative;
             overflow: hidden;
@@ -151,16 +151,17 @@
         }
 
         h1 {
-            font-size: 6rem;
-            font-weight: 900;
-            letter-spacing: -2px;
+            font-size: 6.5rem;
+            font-weight: 950;
+            letter-spacing: -3px;
             line-height: 1.1;
             margin-bottom: 1.5rem;
-            background: linear-gradient(135deg, #3E2723 0%, #795548 100%);
+            background: linear-gradient(135deg, #ffffff 0%, #00F0FF 100%);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
             position: relative;
+            text-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
         }
 
         /* Animated Gradient Text Effect */
@@ -211,6 +212,18 @@
         h1.particle-trigger {
             opacity: 0; /* Hidden but takes up space */
             pointer-events: none;
+        }
+
+        /* Rain Canvas Style */
+        #rain-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.6;
         }
 
         /* Cat Emoji Styling */
@@ -291,7 +304,7 @@
 
         .news-item {
             font-size: 0.95rem;
-            color: rgba(62, 39, 35, 0.85);
+            color: rgba(255, 255, 255, 0.85);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -332,8 +345,9 @@
         .city-time {
             font-size: 1.1rem;
             font-weight: 700;
-            color: var(--text-main);
+            color: #ffffff;
             font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
         }
 
         .city-date {
@@ -344,8 +358,8 @@
 
         p {
             font-size: 1.25rem;
-            color: rgba(62, 39, 35, 0.7);
-            margin-bottom: 2rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 2.5rem;
             font-weight: 400;
             max-width: 440px;
             margin-inline: auto;
@@ -444,6 +458,9 @@
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
+
+    <!-- Rain Overlay -->
+    <canvas id="rain-canvas"></canvas>
 
     <!-- For Celebration Effect -->
     <div id="confetti-container"></div>
@@ -610,7 +627,7 @@
                             y: i,
                             originX: j,
                             originY: i,
-                            color: `hsl(${Math.random() * 40 + 20}, 80%, 45%)`, // Warm golden/brown tones
+                            color: Math.random() > 0.5 ? '#00F0FF' : '#FF2E93', // Cyan or Pink neon
                             size: Math.random() * 2 + 1,
                             friction: 0.95,
                             ease: 0.05 + Math.random() * 0.1
@@ -736,6 +753,53 @@
 
         setInterval(updateClocks, 1000);
         updateClocks();
+
+        // Rain Logic
+        const rCanvas = document.getElementById('rain-canvas');
+        const rCtx = rCanvas.getContext('2d');
+        let drops = [];
+
+        function initRain() {
+            rCanvas.width = window.innerWidth;
+            rCanvas.height = window.innerHeight;
+            drops = [];
+            for (let i = 0; i < 250; i++) {
+                drops.push({
+                    x: Math.random() * rCanvas.width,
+                    y: Math.random() * rCanvas.height,
+                    length: Math.random() * 20 + 10,
+                    speed: Math.random() * 10 + 10,
+                    opacity: Math.random() * 0.3
+                });
+            }
+        }
+
+        function animateRain() {
+            rCtx.clearRect(0, 0, rCanvas.width, rCanvas.height);
+            rCtx.strokeStyle = 'rgba(174, 194, 224, 0.5)';
+            rCtx.lineWidth = 1;
+
+            drops.forEach(d => {
+                rCtx.beginPath();
+                rCtx.moveTo(d.x, d.y);
+                rCtx.lineTo(d.x, d.y + d.length);
+                rCtx.stroke();
+
+                d.y += d.speed;
+                if (d.y > rCanvas.height) {
+                    d.y = -d.length;
+                    d.x = Math.random() * rCanvas.width;
+                }
+            });
+            requestAnimationFrame(animateRain);
+        }
+
+        window.addEventListener('resize', () => {
+            initRain();
+        });
+
+        initRain();
+        animateRain();
     </script>
 </body>
 </html>
